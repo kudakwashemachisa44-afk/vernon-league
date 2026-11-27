@@ -117,9 +117,9 @@ V.desk = () => {
   if (!DTOKEN) return head + empty('Open the front-desk link the league gave you.') + '</section>';
   if (DESK.err) return head + `<div class="callout pend">${esc(DESK.err)}</div></section>`;
   if (!DESK.ctx) return head + empty('Loading tonight\'s games…') + '</section>';
-  const now = new Date(), today = FX.filter(f => vKey(f.date) === vKey(now) && f.status !== 'postponed').sort((a,b) => a.date - b.date);
-  const next = FX.filter(f => f.date > now && f.status !== 'postponed').sort((a,b) => a.date - b.date)[0];
-  if (!today.length) return head + empty(`No games today.${next ? ` Next: ${fmtDay(next.date)} at ${fmtTime(next.date)}.` : ''}`) + deskIncident(null) + '</section>';
+  const now = new Date(), next = FX.filter(f => f.date > now && f.status !== 'postponed').sort((a,b) => a.date - b.date)[0];
+  const day = DESK.preview && next ? next.date : now, today = FX.filter(f => vKey(f.date) === vKey(day) && f.status !== 'postponed').sort((a,b) => a.date - b.date);
+  if (!today.length) return head + empty(`No games today.${next ? ` Next: ${fmtDay(next.date)} at ${fmtTime(next.date)}.` : ''}`) + (next ? `<button class="btn ghost block" data-act="dk-prev">Preview ${fmtDay(next.date)}'s check-in</button>` : '') + deskIncident(null) + '</section>';
   if (!today.find(f => f.id === DESK.fx)) DESK.fx = (today.find(f => f.date.getTime() + 100 * 6e4 > now) || today.at(-1)).id;
   const f = today.find(x => x.id === DESK.fx), q = DESK.q.trim().toLowerCase(), out = outFor(f);
   const side = t => { const list = deskPlayers().filter(p => p.team === t && (p.status === 'active' || q) && (!q || (p.full_name || p.name).toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
@@ -130,7 +130,7 @@ V.desk = () => {
         : s.k === 'in' || s.k === 'over' ? `<button class="btn ghost sm" data-act="dk-undo" data-v="${p.id}">Undo</button>`
         : s.k === 'ban' ? (DESK.ov === p.id ? `<span class="row"><input class="sel" id="dk-note" placeholder="Why let in?" maxlength="120"><button class="btn sm danger" data-act="dk-over" data-v="${p.id}">Let in</button></span>` : `<button class="btn ghost sm" data-act="dk-ovarm" data-v="${p.id}">Override</button>`)
         : '<span class="desk-x">Not cleared</span>'}</div>`; }).join('') || '<p class="pad muted small">No match.</p>'}</div>`; };
-  return head + `<p class="muted">${fmtDay(now)} · ${esc(DESK.ctx.label)}</p></section>
+  return head + `<p class="muted">${fmtDay(day)} · ${esc(DESK.ctx.label)}${DESK.preview ? ' · <b>preview</b> <a href="#" data-act="dk-prev">back to today</a>' : ''}</p></section>
     <section class="sec"><div class="chips">${today.map(x => `<button class="chip ${x.id === f.id ? 'on' : ''}" data-act="dk-fx" data-v="${x.id}">${fmtTime(x.date)} · ${esc(T[x.home].short)} v ${esc(T[x.away].short)}</button>`).join('')}</div>
     <input class="sel" id="dk-q" type="search" placeholder="Search a name (also finds removed players)" value="${esc(DESK.q)}" autocomplete="off">
     <div class="desk-grid">${side(f.home)}${side(f.away)}</div>
@@ -258,6 +258,7 @@ act = async function (a, v, el) {
     if (r.error) { toast(rpcErr(r.error)); el.disabled = false; return; } el.textContent = 'Invited'; toast('Invite sent'); return; }
   if (a === 'dk-fx') { DESK.fx = v; DESK.ov = null; render(false); return; }
   if (a === 'dk-ovarm') { DESK.ov = v; render(false); return; }
+  if (a === 'dk-prev') { DESK.preview = !DESK.preview; DESK.fx = null; render(false); return; }
   if (a === 'dk-inc') { DESK.incident = !DESK.incident; render(false); return; }
   if (a === 'dk-in' || a === 'dk-over' || a === 'dk-undo') { el.disabled = true;
     const note = a === 'dk-over' ? ($('#dk-note') || {}).value : null;
