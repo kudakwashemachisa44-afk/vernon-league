@@ -119,7 +119,7 @@ V.desk = () => {
   if (!DESK.ctx) return head + empty('Loading tonight\'s games…') + '</section>';
   const now = new Date(), next = FX.filter(f => f.date > now && f.status !== 'postponed').sort((a,b) => a.date - b.date)[0];
   const day = DESK.preview && next ? next.date : now, today = FX.filter(f => vKey(f.date) === vKey(day) && f.status !== 'postponed').sort((a,b) => a.date - b.date);
-  if (!today.length) return head + empty(`No games today.${next ? ` Next: ${fmtDay(next.date)} at ${fmtTime(next.date)}.` : ''}`) + (next ? `<button class="btn ghost block" data-act="dk-prev">Preview ${fmtDay(next.date)}'s check-in</button>` : '') + deskIncident(null) + '</section>';
+  if (!today.length) return head + empty(`No games today.${next ? ` Next: ${fmtDay(next.date)} at ${fmtTime(next.date)}.` : ''}`) + (next ? `<div class="row"><button class="btn" data-act="dk-print" data-v="next">Print ${fmtDay(next.date)}'s roster sheet</button><button class="btn ghost" data-act="dk-prev">Preview ${fmtDay(next.date)}'s check-in</button></div>` : '') + deskIncident(null) + '</section>';
   if (!today.find(f => f.id === DESK.fx)) DESK.fx = (today.find(f => f.date.getTime() + 100 * 6e4 > now) || today.at(-1)).id;
   const f = today.find(x => x.id === DESK.fx), q = DESK.q.trim().toLowerCase(), out = outFor(f);
   const side = t => { const list = deskPlayers().filter(p => p.team === t && (p.status === 'active' || q) && (!q || (p.full_name || p.name).toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
@@ -130,7 +130,7 @@ V.desk = () => {
         : s.k === 'in' || s.k === 'over' ? `<button class="btn ghost sm" data-act="dk-undo" data-v="${p.id}">Undo</button>`
         : s.k === 'ban' ? (DESK.ov === p.id ? `<span class="row"><input class="sel" id="dk-note" placeholder="Why let in?" maxlength="120"><button class="btn sm danger" data-act="dk-over" data-v="${p.id}">Let in</button></span>` : `<button class="btn ghost sm" data-act="dk-ovarm" data-v="${p.id}">Override</button>`)
         : '<span class="desk-x">Not cleared</span>'}</div>`; }).join('') || '<p class="pad muted small">No match.</p>'}</div>`; };
-  return head + `<p class="muted">${fmtDay(day)} · ${esc(DESK.ctx.label)}${DESK.preview ? ' · <b>preview</b> <a href="#" data-act="dk-prev">back to today</a>' : ''}</p></section>
+  return head + `<button class="btn block" data-act="dk-print" data-v="${DESK.preview ? 'next' : 'today'}">Print roster sheet</button><p class="muted">${fmtDay(day)} · ${esc(DESK.ctx.label)}${DESK.preview ? ' · <b>preview</b> <a href="#" data-act="dk-prev">back to today</a>' : ''}</p></section>
     <section class="sec"><div class="chips">${today.map(x => `<button class="chip ${x.id === f.id ? 'on' : ''}" data-act="dk-fx" data-v="${x.id}">${fmtTime(x.date)} · ${esc(T[x.home].short)} v ${esc(T[x.away].short)}</button>`).join('')}</div>
     <input class="sel" id="dk-q" type="search" placeholder="Search a name (also finds removed players)" value="${esc(DESK.q)}" autocomplete="off">
     <div class="desk-grid">${side(f.home)}${side(f.away)}</div>
@@ -146,6 +146,29 @@ function deskIncident(f) {
     ${field('in-player', 'Player (optional)', `<select class="sel" id="in-player"><option value="">—</option>${deskPlayers().filter(p => teams.includes(p.team) && !p.placeholder).map(p => `<option value="${p.id}">${esc(p.full_name || p.name)} (${esc(T[p.team] ? T[p.team].short : '')})</option>`).join('')}</select>`)}
     ${field('in-det', 'Details', `<textarea class="sel" id="in-det" rows="4" maxlength="4000" placeholder="What happened, when, who saw it."></textarea>`)}
     <div class="row"><button class="btn danger" data-act="dk-report" data-v="${f ? f.id : ''}">Send report</button><button class="btn ghost" data-act="dk-inc">Cancel</button></div></div></section>`;
+}
+/* Printable roster sheet: one page per game, every player with a tick box, banned and removed players marked. */
+function printSheet(which) {
+  const now = new Date(), next = FX.filter(f => f.date > now && f.status !== 'postponed').sort((a,b) => a.date - b.date)[0];
+  const day = which === 'next' && next ? next.date : now;
+  const games = FX.filter(f => vKey(f.date) === vKey(day) && f.status !== 'postponed').sort((a,b) => a.date - b.date);
+  if (!games.length) { toast('No games to print for that day'); return; }
+  const team = (f, t, out) => { const all = deskPlayers().filter(p => p.team === t);
+    const rows = all.filter(p => p.status === 'active').sort((a,b) => (a.full_name || a.name).localeCompare(b.full_name || b.name)).map(p => {
+      const ban = out.find(b => b.p === p.id);
+      const note = ban ? (ban.unpaid && !ban.left ? `NOT CLEARED – unpaid fine ${money(ban.fine.amount)}` : `SUSPENDED – ${ban.why}${ban.left !== Infinity ? `, ${ban.left} game${ban.left === 1 ? '' : 's'} left` : ''}`) : '';
+      return `<tr class="${ban ? 'x' : ''}"><td class="box">${ban ? '✕' : ''}</td><td>${esc(p.full_name || p.name)}${p.full_name && p.name !== p.full_name.split(' ')[0] ? ` <i>"${esc(p.name)}"</i>` : ''}</td><td>${esc(note)}</td></tr>`; }).join('');
+    const gone = all.filter(p => p.status !== 'active');
+    return `<div class="ps-team"><h3>${esc(T[t].name)}</h3><table><thead><tr><th class="box">In</th><th>Player</th><th>Status</th></tr></thead><tbody>${rows || '<tr><td></td><td>No registered players</td><td></td></tr>'}
+      ${Array.from({length: 3}, () => '<tr class="blank"><td class="box"></td><td></td><td></td></tr>').join('')}</tbody></table>
+      ${gone.length ? `<p class="ps-gone"><b>Not cleared to play:</b> ${gone.map(p => `${esc(p.full_name || p.name)} (${p.status === 'pending' ? 'not approved yet' : 'removed by team ' + fmtDay(new Date(p.at))})`).join('; ')}</p>` : ''}</div>`; };
+  const pages = games.map(f => { const out = outFor(f);
+    return `<section class="ps-page"><header><b>${esc(LEAGUE.name)}</b><span>Front desk roster sheet</span></header>
+      <h2>${esc(T[f.home].name)} v ${esc(T[f.away].name)}</h2><p class="ps-meta">${fmtDay(f.date)} · ${fmtTime(f.date)} kickoff${f.week ? ' · Week ' + f.week : ''} · Printed ${fmtDay(now)} ${fmtTime(now)}</p>
+      <div class="ps-cols">${team(f, f.home, out)}${team(f, f.away, out)}</div>
+      <p class="ps-foot">Only tick players who are listed and not marked. Anyone not on this sheet checks with their team rep. Blank lines: write in late approvals and initial them.</p></section>`; }).join('');
+  let el = document.getElementById('print-sheet'); if (!el) { el = document.createElement('div'); el.id = 'print-sheet'; document.body.appendChild(el); }
+  el.innerHTML = pages; setTimeout(() => window.print(), 50);
 }
 async function deskLoad(force) {
   if (!DTOKEN || (DESK.ctx && !force) || DESK.err) return;
@@ -258,6 +281,7 @@ act = async function (a, v, el) {
     if (r.error) { toast(rpcErr(r.error)); el.disabled = false; return; } el.textContent = 'Invited'; toast('Invite sent'); return; }
   if (a === 'dk-fx') { DESK.fx = v; DESK.ov = null; render(false); return; }
   if (a === 'dk-ovarm') { DESK.ov = v; render(false); return; }
+  if (a === 'dk-print') { if (!DESK.ctx) { toast('Still loading, try again'); return; } printSheet(v); return; }
   if (a === 'dk-prev') { DESK.preview = !DESK.preview; DESK.fx = null; render(false); return; }
   if (a === 'dk-inc') { DESK.incident = !DESK.incident; render(false); return; }
   if (a === 'dk-in' || a === 'dk-over' || a === 'dk-undo') { el.disabled = true;

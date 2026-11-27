@@ -406,6 +406,32 @@ a.fx:active,a.card:active{transform:scale(.985)}
 .more .card.hi{border-color:var(--accent);background:var(--accent-bg)}
 .stand .sel{width:auto;max-width:170px}
 @media (max-width:620px){.desk-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pol p{padding-left:16px}}
+
+#print-sheet{display:none}
+@media print{
+  @page{size:letter;margin:12mm}
+  body{background:#fff!important;padding:0!important}
+  body>*:not(#print-sheet){display:none!important}
+  body::before{display:none!important}
+  #print-sheet{display:block;color:#000;font:11pt/1.35 Arial,Helvetica,sans-serif}
+  .ps-page{page-break-after:always;break-after:page}
+  .ps-page:last-child{page-break-after:auto;break-after:auto}
+  .ps-page header{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:4px;font-size:9pt;text-transform:uppercase;letter-spacing:.06em}
+  .ps-page h2{font:700 20pt/1.1 Arial,Helvetica,sans-serif;margin:10px 0 2px;text-transform:uppercase}
+  .ps-meta{margin:0 0 10px;font-size:10pt}
+  .ps-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ps-team h3{font:700 13pt Arial,Helvetica,sans-serif;margin:0 0 4px;text-transform:uppercase}
+  .ps-team table{width:100%;border-collapse:collapse;font-size:10pt}
+  .ps-team th,.ps-team td{border:1px solid #000;padding:4px 5px;text-align:left;vertical-align:top}
+  .ps-team th{background:#e6e6e6;font-size:8.5pt;text-transform:uppercase}
+  .ps-team td.box,.ps-team th.box{width:22px;text-align:center}
+  .ps-team th:nth-child(3){width:44%}
+  .ps-team tr.x td{background:#eee;font-weight:700}
+  .ps-team tr.blank td{height:18px}
+  .ps-team i{font-style:normal;color:#444}
+  .ps-gone{font-size:9pt;margin:6px 0 0}
+  .ps-foot{font-size:8.5pt;margin-top:12px;border-top:1px solid #000;padding-top:4px}
+}
 </style>
 
 </head>
@@ -433,9 +459,9 @@ a.fx:active,a.card:active{transform:scale(.985)}
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202611262155"></script>
+<script src="config.js?v=202611262215"></script>
 <script>document.addEventListener('contextmenu', e => { if (e.target.closest('.ph, .viewer')) e.preventDefault(); });</script>
-<script src="app.js?v=202611262155"></script>
-<script src="system.js?v=202611262155"></script>
+<script src="app.js?v=202611262215"></script>
+<script src="system.js?v=202611262215"></script>
 </body>
 </html>
