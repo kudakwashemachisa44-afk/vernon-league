@@ -351,6 +351,61 @@ a.fx:active,a.card:active{transform:scale(.985)}
 .tabs svg{padding:2px 14px;margin:-2px 0;border-radius:999px;box-sizing:content-box;transition:background-color .25s}
 .tabs a.on svg{background:var(--accent-bg)}
 @media (prefers-reduced-motion:reduce){.ball-svg,.pitch-line .shadow,.whistle .tweet,#app.enter .big-sc,#app.sl>*,#app.sr>*{animation:none}}
+/* league operations */
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld small{font-size:12px}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.45;cursor:pointer}
+.chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.big-ok{font:800 44px/1 var(--display);color:var(--accent);margin:0}
+.team-band{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border-left:6px solid var(--c1)}
+.team-band b{font:700 24px/1.1 var(--display);text-transform:uppercase;grid-column:1}
+.team-band .k,.team-band small{grid-column:1}
+.team-band .btn{grid-column:2;grid-row:1/4}
+.terms{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+.terms p{margin:0;font-size:14px}
+.share-box{display:flex;flex-direction:column;gap:10px}
+.share-box code{font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;background:var(--surface-2);border:1px dashed var(--line);border-radius:8px;padding:8px 10px}
+.rp-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 14px;border-top:1px solid var(--line)}
+.rp-row:first-child{border-top:0}
+.rp-main{display:flex;flex-direction:column;min-width:0;flex:1 1 220px}
+.rp-main small{overflow-wrap:anywhere}
+.rp-reason{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}
+.rp-reason .sel{flex:1 1 200px}
+.btn.danger{background:var(--loss);color:#fff}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.log li:first-child{border-top:0}
+.log li small{margin-left:auto;color:var(--muted);font-size:12px}
+.desk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.desk-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.desk-h{display:flex;align-items:center;gap:8px;padding:6px 2px}
+.desk-h .tag{margin-left:auto}
+.desk-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);border-left-width:5px;background:var(--surface)}
+.desk-p>span{display:flex;flex-direction:column;min-width:0}
+.desk-p small{font-size:12px;color:var(--muted)}
+.desk-p.in,.desk-p.over{border-left-color:var(--accent);background:var(--accent-bg)}
+.desk-p.ban{border-left-color:var(--loss);background:var(--loss-bg)}
+.desk-p.ban small{color:var(--loss);font-weight:600}
+.desk-p.no{opacity:.75;border-style:dashed}
+.desk-x{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+#dk-q{margin:4px 0 12px}
+.pol{display:flex;flex-direction:column;gap:8px}
+.pol summary{cursor:pointer;list-style:none;padding:14px 16px;font:700 18px var(--display);text-transform:uppercase;display:flex;gap:12px;align-items:baseline}
+.pol summary::-webkit-details-marker{display:none}
+.pol summary::after{content:'+';margin-left:auto;color:var(--muted);font-family:var(--body)}
+.pol details[open] summary::after{content:'\2013'}
+.pol-n{font:700 13px var(--body);color:var(--accent);letter-spacing:.06em}
+.pol p{margin:0;padding:0 16px 16px 44px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:14px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font:800 32px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.hot b{color:var(--loss)}
+.more .card.hi{border-color:var(--accent);background:var(--accent-bg)}
+.stand .sel{width:auto;max-width:170px}
+@media (max-width:620px){.desk-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pol p{padding-left:16px}}
 </style>
 
 </head>
@@ -378,8 +433,9 @@ a.fx:active,a.card:active{transform:scale(.985)}
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202611070300"></script>
+<script src="config.js?v=202611262151"></script>
 <script>document.addEventListener('contextmenu', e => { if (e.target.closest('.ph, .viewer')) e.preventDefault(); });</script>
-<script src="app.js?v=202611070300"></script>
+<script src="app.js?v=202611262151"></script>
+<script src="system.js?v=202611262151"></script>
 </body>
 </html>

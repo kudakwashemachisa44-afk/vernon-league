@@ -13,3 +13,12 @@ Fixtures, live table, stats, squads and a captain result form for the Vernon Men
 
 ## Adding another league
 Insert a new row in `leagues`, a `season`, its `teams` and `fixtures`, then deploy a copy of the site with a different `league` slug in `config.js`.
+
+## League operations (added Nov 2026)
+- **Register** (`?join=TEAMCODE#register`): players sign up under their team; the rep approves. One team per email.
+- **Team portal** (`?c=TOKEN#captain`): reps approve/decline/remove players (reason required, player emailed automatically), publish fee and refund terms, invite free agents, report results.
+- **Front desk** (`?d=TOKEN#desk`): tonight's rosters, tap to check in; suspended/unpaid/removed players flagged; private incident reports.
+- **Rules & policies, Contact, Free agents** pages.
+- **Admin > League operations**: incidents, messages, team standing (warning / final warning), roster history, staff links, email log.
+- **Email**: queued in `outbox`, sent by the `send-email` edge function through Resend. Set secrets `RESEND_API_KEY`, `MAIL_FROM` (and optional `MAIL_REPLY_TO`) in Supabase.
+- Database: `supabase/007_registration_roster_desk.sql`. Nothing in the system handles money.

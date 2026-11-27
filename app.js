@@ -670,7 +670,7 @@ async function refresh() { await load(); await admLoad(); }
 /* ---------- router & events ---------- */
 const AFTER = {admin: () => { if (!ADM.loaded) admLoad(); }, captain: capLoad};
 function render(top) {
-  const h = location.hash.slice(1) || (TOKEN ? 'captain' : 'home'); let html, nav = 'more';
+  const h = location.hash.slice(1) || (TOKEN ? 'captain' : DTOKEN ? 'desk' : JOIN ? 'register' : 'home'); let html, nav = 'more';
   if (h.startsWith('team-')) html = V.team(h.slice(5));
   else if (h.startsWith('partner-')) html = V.partner(h.slice(8));
   else if (h.startsWith('match-')) { html = V.match(h.slice(6)); nav = 'fixtures'; }
@@ -827,7 +827,7 @@ document.addEventListener('touchend', e => { if (sx === null) return; const dx =
 let lastLoad = Date.now();
 setInterval(async () => {
   if (!sb || !SEASON || document.hidden) return;
-  const h = location.hash.slice(1); if (['admin', 'captain'].includes(h) || TOKEN || document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const h = location.hash.slice(1); if (['admin', 'captain', 'desk', 'register', 'contact', 'join'].includes(h) || TOKEN || DTOKEN || document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const today = FX.some(f => vKey(f.date) === vKey(new Date()) && f.date <= new Date());
   if (today && Date.now() - lastLoad > 18e4) { try { await load(); lastLoad = Date.now(); } catch (e) { return; } }
   if (today || FX.some(isLive)) { const y = window.scrollY; render(false); window.scrollTo(0, y); }
