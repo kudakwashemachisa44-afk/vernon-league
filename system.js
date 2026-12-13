@@ -220,17 +220,18 @@ let OPS = null;
 async function opsLoad() {
   if (!ADM.isAdmin) return;
   const s = SEASON.id;
-  const [pend, log, inc, msg, intr, out, staff] = await Promise.all([
+  const [pend, log, inc, msg, intr, out, staff, act] = await Promise.all([
     sb.from('players').select('id, full_name, display_name, email, team_id, status_at').eq('status', 'pending').order('status_at'),
     sb.from('roster_changes').select('*').order('created_at', {ascending: false}).limit(25),
     sb.from('incidents').select('*').eq('season_id', s).order('created_at', {ascending: false}).limit(50),
     sb.from('messages').select('*').eq('season_id', s).order('created_at', {ascending: false}).limit(50),
     sb.from('interest').select('*').eq('season_id', s).order('created_at', {ascending: false}).limit(100),
     sb.from('outbox').select('id, to_email, subject, status, error, created_at').order('created_at', {ascending: false}).limit(40),
-    sb.from('staff_tokens').select('*').eq('season_id', s).order('created_at')
+    sb.from('staff_tokens').select('*').eq('season_id', s).order('created_at'),
+    sb.from('admin_log').select('id, at, actor, tbl, action, summary').order('at', {ascending: false}).limit(100)
   ]);
   const tm = await sb.from('teams').select('id, standing, standing_note, refund_terms, rep_agreed_at, join_code').eq('season_id', s);
-  OPS = {pend: pend.data || [], log: log.data || [], inc: inc.data || [], msg: msg.data || [], intr: intr.data || [], out: out.data || [], staff: staff.data || [], teams: Object.fromEntries((tm.data || []).map(x => [x.id, x])), names: ADM.names};
+  OPS = {pend: pend.data || [], log: log.data || [], inc: inc.data || [], msg: msg.data || [], intr: intr.data || [], out: out.data || [], staff: staff.data || [], act: act.error ? null : act.data || [], teams: Object.fromEntries((tm.data || []).map(x => [x.id, x])), names: ADM.names};
   const all = await sb.from('players').select('id, display_name, full_name').in('team_id', TIDS); (all.data || []).forEach(p => OPS.names[p.id] = p.full_name || p.display_name);
   render(false);
 }
@@ -253,7 +254,16 @@ function opsHTML() {
   <section class="sec"><h3>Team sign-up links</h3><div class="card">${TIDS.map(t => { const x = o.teams[t] || {}; const l = `${base}?join=${x.join_code}#register`; return `<div class="adm-fx"><span class="row" style="gap:8px">${crest(t)}<b>${tname(t)}</b> <span class="muted small">${esc(x.join_code || '')}</span></span><button class="btn ghost sm" data-act="copy" data-v="${l}">Copy link</button></div>`; }).join('')}</div></section>
   <section class="sec"><h3>Emails</h3><p class="small muted">${cnt('sent')} sent · ${cnt('pending')} waiting · ${cnt('failed')} failed (last 40). Emails send automatically.</p>
     ${cnt('pending') ? `<button class="btn ghost sm" data-act="op-mail">Send waiting emails now</button>` : ''}
-    ${o.out.length ? `<ul class="log card">${o.out.slice(0, 12).map(m => `<li><b>${esc(m.subject)}</b> <span class="muted">to ${esc(m.to_email)}</span> <span class="tag ${m.status === 'sent' ? 'final' : m.status === 'failed' ? 'loss' : 'pend'}">${m.status}</span>${m.error ? `<small class="muted">${esc(m.error.slice(0, 120))}</small>` : ''}<small>${when(m.created_at)}</small></li>`).join('')}</ul>` : ''}</section>`;
+    ${o.out.length ? `<ul class="log card">${o.out.slice(0, 12).map(m => `<li><b>${esc(m.subject)}</b> <span class="muted">to ${esc(m.to_email)}</span> <span class="tag ${m.status === 'sent' ? 'final' : m.status === 'failed' ? 'loss' : 'pend'}">${m.status}</span>${m.error ? `<small class="muted">${esc(m.error.slice(0, 120))}</small>` : ''}<small>${when(m.created_at)}</small></li>`).join('')}</ul>` : ''}</section>
+  ${activityHTML(o)}`;
+}
+let ACT_WHO = '';
+function activityHTML(o) {
+  if (!o.act) return '';
+  const who = [...new Set(o.act.map(a => a.actor))].sort(), rows = o.act.filter(a => !ACT_WHO || a.actor === ACT_WHO);
+  return `<section class="sec"><h3>Activity</h3><p class="small muted">Every change to results, cards, bans, fines, news, rosters and staff links, and who made it (latest 100).</p>
+    <select class="sel" data-act="op-actor" aria-label="Filter by who"><option value="">Everyone</option>${who.map(w => `<option ${w === ACT_WHO ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>
+    ${rows.length ? `<ul class="log card">${rows.map(a => `<li><b>${esc(a.actor)}</b> ${esc(a.action)} ${esc(a.tbl.replace('_', ' '))} <span class="muted">· ${esc(a.summary || '')}</span><small>${when(a.at)}</small></li>`).join('')}</ul>` : empty('Nothing yet.')}</section>`;
 }
 const adminBase = V.admin;
 V.admin = () => { const h = adminBase(); return ADM.isAdmin ? h.replace('<section class="sec"><h2>Waiting for approval', opsHTML() + '<section class="sec"><h2>Waiting for approval') : h; };
@@ -300,6 +310,7 @@ act = async function (a, v, el) {
 };
 document.addEventListener('change', async e => {
   const el = e.target;
+  if (el.dataset.act === 'op-actor') { ACT_WHO = el.value; render(false); return; }
   if (el.dataset.act === 'op-stand') { const r = await sb.from('teams').update({standing: el.value}).eq('id', el.dataset.v); toast(r.error ? r.error.message : 'Standing updated'); if (!r.error) opsLoad(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'dk-q') { DESK.q = e.target.value; const pos = e.target.selectionStart; render(false); const q = $('#dk-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } });
