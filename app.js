@@ -395,8 +395,8 @@ V.match = code => {
   ${ph.length ? `<section class="sec"><h2>Photos & highlights</h2><div class="gal">${ph.map(mediaTile).join('')}</div></section>` : ''}`;
 };
 const IG = 'https://instagram.com/kbmedia.ca';
-const LOGO = 'kbmedia-logo.png', LOGO_IMG = new Image(); LOGO_IMG.src = LOGO;
-const kbCard = () => `<a class="card kb" href="#partner-kbmedia"><img src="kbmedia-logo-128.png" alt="KB Media logo" width="48" height="48"><span><span class="k">Media partner</span><b>KB Media</b><small>Match photos, highlights and this website</small></span></a>`;
+const LOGO = 'kbmedia-logo.png?v=2', LOGO_IMG = new Image(); LOGO_IMG.src = LOGO;
+const kbCard = () => `<a class="card kb" href="#partner-kbmedia"><img src="kbmedia-logo-128.png?v=2" alt="KB Media logo" width="48" height="48"><span><span class="k">Media partner</span><b>KB Media</b><small>Real moments. Delivered fast. · Photos, highlights and this website</small></span></a>`;
 const mLabel = x => { const f = FX.find(y => y.id === x.fixture_id); if (f) return `${T[f.home].short} ${f.status === 'final' ? f.hs + '–' + f.as : 'v'} ${T[f.away].short} · ${fmtDay(f.date)}`; return x.team_id && T[x.team_id] ? T[x.team_id].name : ''; };
 const mediaTile = x => x.kind === 'photo'
   ? `<button class="ph" data-act="view" data-v="${x.id}" style="background:#1a2822 url('${esc(x.url)}') center/cover" aria-label="Open photo"><span>${esc(x.caption || '')}<small>${mLabel(x)}</small></span></button>`
@@ -413,7 +413,7 @@ function viewPhoto(id) {
 }
 V.gallery = () => {
   const hl = MEDIA.filter(x => x.kind === 'highlight'), ph = MEDIA.filter(x => x.kind === 'photo');
-  return `<section class="sec"><p class="k row" style="gap:8px"><img src="kbmedia-logo-128.png" alt="" width="26" height="26">KB Media · Sports photography</p><h1>Gallery</h1>
+  return `<section class="sec"><p class="k row" style="gap:8px"><img src="kbmedia-logo-128.png?v=2" alt="" width="26" height="26">KB Media · Photo · Video · Content</p><h1>Gallery</h1>
   <p class="muted">Indoor league moments from KB Media. Tap a photo to see it bigger. For full-quality photos, team shoots or highlight reels, get in touch.</p>
   <div class="row">${CFG.booking ? `<a class="btn" href="${esc(CFG.booking)}" target="_blank" rel="noopener">Book a shoot</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Instagram</a>` : `<a class="btn" href="${IG}" target="_blank" rel="noopener">Follow on Instagram</a>`}${CFG.email ? `<span class="row" style="gap:8px"><span class="email">${esc(CFG.email)}</span><button class="btn ghost sm" data-act="copy" data-v="${esc(CFG.email)}">Copy email</button></span>` : ''}</div></section>
   ${hl.length ? `<section class="sec"><h2>Highlights</h2><div class="gal">${hl.map(mediaTile).join('')}</div></section>` : ''}
@@ -429,13 +429,13 @@ V.partners = () => `<section class="sec"><h1>Partners</h1>
     <div class="card tier"><span class="k">Supporter</span><span class="pr">$100</span><span class="small muted">per season</span><ul><li>Logo on the partner wall</li><li>Link to your website</li></ul></div>
   </div><p class="small">Interested? <a href="https://instagram.com/kbmedia.ca" target="_blank" rel="noopener">Message KB Media on Instagram</a>.</p></section>`;
 const KB = {name: 'KB Media', tier: 'Media partner',
-  about: 'KB Media is a sports and portrait photography studio based in Vernon, run by a player in this league. It shoots soccer and baseball matchdays, team photos, portraits and events across the Okanagan.',
-  role: ['Match photos and highlight reels from league games', 'Built and runs this website: results, the table, stats and suspensions', 'Weekly score cards and Golden Boot graphics for teams to share']};
+  about: 'KB Media is a photo and video studio in Vernon, BC. Real moments, delivered fast: soccer and baseball matchdays, highlight reels, team photos, portraits and content across the Okanagan.',
+  role: ['Match photos and highlight reels from league games', 'Built and runs League Hub, this website: results, the table, stats and suspensions', 'Weekly score cards and Golden Boot graphics for teams to share']};
 V.partner = id => {
   const kb = id === 'kbmedia', s = kb ? null : SPONSORS.find(x => x.id === id); if (!kb && !s) return notFound();
   const name = kb ? KB.name : s.name, tier = kb ? KB.tier : `${s.tier[0].toUpperCase()}${s.tier.slice(1)} partner`;
   const about = kb ? KB.about : s.about, role = kb ? KB.role : String(s.role || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const logo = kb ? 'kbmedia-logo.png' : s.logo_url;
+  const logo = kb ? 'kbmedia-logo.png?v=2' : s.logo_url;
   const links = kb ? `${CFG.booking ? `<a class="btn" href="${esc(CFG.booking)}" target="_blank" rel="noopener">Book a shoot</a>` : ''}<a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Instagram</a><a class="btn ghost" href="#gallery">League gallery</a>`
     : s.link_url ? `<a class="btn" href="${esc(s.link_url)}" target="_blank" rel="noopener">Visit website</a>` : '';
   return `<section class="sec"><a href="#partners" class="small">← All partners</a>
