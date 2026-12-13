@@ -463,5 +463,6 @@ a.fx:active,a.card:active{transform:scale(.985)}
 <script>document.addEventListener('contextmenu', e => { if (e.target.closest('.ph, .viewer')) e.preventDefault(); });</script>
 <script src="app.js?v=202612130100"></script>
 <script src="system.js?v=202611262215"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
